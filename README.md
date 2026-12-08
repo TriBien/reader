@@ -54,6 +54,18 @@ In Docker, progress lives in `./state/progress.json` instead of the project root
 
 Then open <http://localhost:3000>. Running `./deploy.sh` with no arguments is the same as `start`. The script creates `.env` with your `UID`/`GID` on first start if they're not set there yet. After a successful build/start it also stops the idle BuildKit builder container (`buildx_buildkit_multiarch-builder0`) left behind by the build — Buildx restarts it automatically on the next build.
 
+## Run with Docker + Cloudflare tunnel (`start-reader.sh`)
+
+`start-reader.sh` builds the `story-reader` image only if it doesn't exist yet, starts the container in the background, waits for a Cloudflare quick-tunnel URL to actually serve the app, then prints/saves (`qr.png`) a QR code for the public URL:
+
+```bash
+./start-reader.sh          # app port 3000
+./start-reader.sh 8080     # or: PORT=8080 ./start-reader.sh
+./start-reader.sh stop     # stop a running instance from another terminal
+```
+
+The script returns after showing the QR code, leaving the tunnel and container running in the background (tunnel output goes to `reader-tunnel.log`); stop them with `./start-reader.sh stop` — a container the script started is removed then, an already-running one is left up. To force an image rebuild, remove the image first: `docker rmi story-reader`.
+
 ## Run with a Cloudflare tunnel + QR code
 
 `start-tunnel.sh` starts the app — automatically via Docker Compose when available (`USE_DOCKER=0` forces local `node`, `USE_DOCKER=1` requires Docker), and stops the container again on exit (`docker compose down`; bind-mounted `data/`/`state/` are kept) — opens a Cloudflare quick tunnel to it, and prints a QR code for the public URL (also saved to `qr.png` with the URL in `tunnel-url.txt`), so you can open it from your phone:
@@ -127,6 +139,7 @@ server.js          HTTP server, library scanning, text formatting, API
 Dockerfile         node:22-alpine image (non-root, healthcheck)
 docker-compose.yml reader service with ./data and ./state bind mounts
 deploy.sh          Local Docker build/start/stop (no tunnel)
+start-reader.sh    Build story-reader image if missing, run it + Cloudflare tunnel, QR code for the public URL
 start-tunnel.sh    Start app (Docker Compose or node) + Cloudflare tunnel, print/save QR code
 public/index.html  App shell
 public/app.js      Hash-router UI, settings, progress, API calls

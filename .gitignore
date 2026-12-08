@@ -5,5 +5,7 @@ state/*
 qr.png
 tunnel-url.txt
 .tunnel.pid
+.start-reader.pid
 tunnel.log
+reader-tunnel.log
 .env
