@@ -1,0 +1,27 @@
+services:
+  reader:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: story-reader
+    container_name: story-reader
+    # Run as the host user (default 1000:1000) so stories deleted from
+    # the UI are removed from the bind-mounted data/ as that user.
+    # On a machine with a different uid/gid, put UID/GID in .env, e.g.:
+    #   printf "UID=%s\nGID=%s\n" "$(id -u)" "$(id -g)" > .env
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      PORT: "3000"
+      DATA_DIR: /app/data
+      PROGRESS_FILE: /app/state/progress.json
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      # Stories: chapter_*.txt live on the host in ./data — deleting a
+      # story/chapter in the UI deletes the real files there.
+      - ./data:/app/data
+      # Reading progress (progress.json), persisted across rebuilds.
+      # A directory mount (not a single file) so the server's atomic
+      # temp-write + rename keeps working.
+      - ./state:/app/state
+    restart: unless-stopped

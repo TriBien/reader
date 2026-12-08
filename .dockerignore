@@ -1,0 +1,9 @@
+.git
+data
+bin
+state
+progress.json
+qr.png
+tunnel-url.txt
+.env
+*.log

@@ -3,9 +3,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const ROOT = __dirname;
-const DATA_DIR = path.join(ROOT, "data");
+const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, "data");
 const PUBLIC_DIR = path.join(ROOT, "public");
-const PROGRESS_FILE = path.join(ROOT, "progress.json");
+const PROGRESS_FILE = process.env.PROGRESS_FILE || path.join(ROOT, "progress.json");
 const MAX_JSON_BODY = 1024 * 1024;
 const PORT = Number(process.env.PORT) || 3000;
 

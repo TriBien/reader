@@ -1,1 +1,9 @@
 data/
+bin/
+state/*
+!state/.gitkeep
+qr.png
+tunnel-url.txt
+.tunnel.pid
+tunnel.log
+.env
